@@ -1,98 +1,59 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+Abordagem de Desenvolvimento:
+Entidades Pioneiras (Agente e RegistroExecucao): O desenvolvimento começou pela modelagem das tabelas e seus relacionamentos (ex: um Agente possui múltiplos Registros de Execução).
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Camada de Serviço e Negócio: Com o banco estruturado, foram criados os métodos de manipulação de dados e cálculos matemáticos/estatísticos (como médias de uso de tokens).
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Lapidação e Exposição: Por fim, o projeto foi polido com a implementação dos Controllers, validações automáticas com ValidationPipe e segurança por meio de barreiras de autenticação (JwtAuthGuard).
 
-## Description
+🛠️ 2. Decisões Técnicas
+Framework NestJS: Escolhido pela sua arquitetura opinativa baseada em módulos, controllers e services, o que facilita a manutenção e escalabilidade do código à medida que o time ou o projeto cresce.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+TypeScript & Ecossistema TypeORM: Garante tipagem estática e segurança em tempo de compilação, enquanto o TypeORM abstrai a camada de banco de dados SQL através de entidades bem definidas e fáceis de relacionar.
 
-## Project setup
+Autenticação com JWT (JSON Web Tokens): Implementada de forma segura através do Passport, protegendo rotas críticas contra acessos não autorizados por meio do cabeçalho Authorization: Bearer <TOKEN>.
 
-```bash
-$ npm install
-```
+Swagger UI (@nestjs/swagger): Utilizado para documentar automaticamente os endpoints da API, permitindo que desenvolvedores frontend ou testadores interajam diretamente com os recursos do sistema.
 
-## Compile and run the project
+ValidationPipe: Uso de class-validator e class-transformer de forma global para garantir que os dados recebidos no corpo (@Body()) das requisições correspondam estritamente ao esperado, retornando erros automáticos de validação (400 Bad Request).
 
-```bash
-# development
-$ npm run start
+🧠 3. Regra de Negócio Mais Desafiadora: Ranking de Agentes
+A funcionalidade mais complexa do sistema foi o desenvolvimento do algoritmo de Ranking de Agentes com base na volumetria de dados e consumo agregados.
 
-# watch mode
-$ npm run start:dev
+O Desafio com o .reduce():
+A principal dificuldade técnica residiu na utilização do método de array .reduce() do JavaScript/TypeScript para agrupar, somar e organizar dinamicamente os tokens consumidos por múltiplos agentes através de seus históricos na entidade RegistroExecucao.
 
-# production mode
-$ npm run start:prod
-```
+A complexidade envolveu:
 
-## Run tests
+Tipar corretamente o acumulador (reducer accumulator) para evitar erros em tempo de compilação.
 
-```bash
-# unit tests
-$ npm run test
+Agrupar múltiplos registros associados a um mesmo agente em um único objeto consolidado.
 
-# e2e tests
-$ npm run test:e2e
+Calcular médias ponderadas e totais de tokens simultaneamente dentro do mesmo ciclo de iteração e, em seguida, converter esse mapa estruturado de volta em um array ordenável para gerar a classificação final (Ranking).
 
-# test coverage
-$ npm run test:cov
-```
+A solução exigiu um entendimento aprofundado de manipulação de estruturas de dados funcionais no ecossistema TypeScript para garantir uma resposta performática e matematicamente precisa.
 
-## Deployment
+📈 4. Escalabilidade para Milhões de Execuções
+Para evoluir este sistema de milhares para milhões de execuções de agentes simultâneas, o design precisa mudar para uma abordagem distribuída e tolerante a falhas:
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Bancos de Dados NoSQL para Telemetria: Armazenar registros de execuções individuais em bancos relacionais tradicionais pode causar gargalos devido ao excesso de travas de tabelas (ACID locks). Migrar a camada de logs e execuções para bancos NoSQL orientados a documentos (como MongoDB) ou colunares (Cassandra / ScyllaDB) permite escritas massivas e de altíssima velocidade.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Arquitetura de Banco de Dados Distribuído (Sharding e Replicação): Caso opte por manter um banco relacional para o core do sistema, aplicar técnicas de Sharding (fragmentar o banco horizontalmente dividindo os dados entre servidores diferentes com base, por exemplo, no ID do Agente) e réplicas de leitura para desafogar o servidor principal.
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+Mensageria e Processamento Assíncrono: Em vez de registrar a execução imediatamente de forma síncrona na requisição HTTP, a API publica um evento em um broker de mensageria (como RabbitMQ ou Apache Kafka). Workers dedicados consomem essa fila e salvam no banco em lote (batch processing), aliviando o servidor HTTP.
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Cache Estratégico com Redis: Armazenar o resultado do cálculo do Ranking de Agentes e médias de tokens no Redis. Em vez de reprocessar milhões de linhas a cada requisição, a API entrega o dado pré-calculado instantaneamente.
 
-## Resources
+🔄 5. Pontos de Melhoria
+Embora a aplicação seja altamente funcional e segura, os seguintes pontos foram mapeados para evoluções futuras:
 
-Check out a few resources that may come in handy when working with NestJS:
+Ampliação da Cobertura de Testes:
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+Implementação de testes unitários abrangentes com Jest para blindar a camada de Service, focando especialmente nas lógicas complexas do algoritmo de ranking e médias.
 
-## Support
+Criação de testes de integração (End-to-End / E2E) para validar o comportamento dos controllers em conjunto com os guards de autenticação JWT.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Refinamento da Documentação com Swagger:
 
-## Stay in touch
+Adicionar decorators de resposta como @ApiResponse(), @ApiBody() e @ApiParam() detalhados em todos os métodos do controller.
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Expor exemplos claros de schemas e retornos de erro (401 Unauthorized, 400 Bad Request, 404 Not Found) diretamente na interface para que o Swagger seja totalmente autoexplicativo.
